@@ -1,10 +1,10 @@
 local BASE = "https://ultimatechatbot.kambam7yt.workers.dev"
 local KEY = "abcd"
+local SERVER = tostring(game.JobId)
 
 local HttpService = game:GetService("HttpService")
 local Players = game:GetService("Players")
 
--- detect who is using it
 local player
 pcall(function() player = Players.LocalPlayer end)
 if not player then
@@ -87,7 +87,6 @@ for i, name in pairs({"Chat", "Settings"}) do
     tab.MouseButton1Click:Connect(function() show(name) end)
 end
 
--- chat
 local chat = pages.Chat.frame
 local scroller = make("ScrollingFrame", {Size = UDim2.new(1, -16, 1, -52),
     Position = UDim2.new(0, 8, 0, 4), BackgroundTransparency = 1, BorderSizePixel = 0,
@@ -128,7 +127,6 @@ local function draw()
     log.Text = #out > 0 and table.concat(out, "\n") or "No messages yet"
 end
 
--- stacked bubbles over senders (only on your screen)
 local stacks = {}
 
 local function layout(stack)
@@ -194,7 +192,6 @@ local function updateBubbles()
     end
 end
 
--- settings
 local settings = pages.Settings.frame
 local fontButton = text("TextButton", {Text = "Font: BuilderSansMedium  v",
     Size = UDim2.new(1, -20, 0, 36), Position = UDim2.new(0, 10, 0, 6)}, settings)
@@ -275,7 +272,6 @@ fontButton.MouseButton1Click:Connect(function() list.Visible = not list.Visible 
 show("Chat")
 gui.Parent = playerGui
 
--- networking
 local function newStart(old, new)
     for shift = 0, #old do
         local same = #old - shift <= #new
@@ -290,7 +286,7 @@ end
 local loaded = false
 local function refresh()
     local ok, result = pcall(function()
-        return HttpService:GetAsync(BASE .. "/messages?key=" .. KEY, true)
+        return HttpService:GetAsync(BASE .. "/messages?key=" .. KEY .. "&server=" .. SERVER, true)
     end)
     if not ok then
         log.Text = "Error: " .. escape(tostring(result))
@@ -318,7 +314,8 @@ local function send(message)
     lastSend = os.clock()
     local ok, err = pcall(function()
         HttpService:PostAsync(BASE, HttpService:JSONEncode({
-            key = KEY, content = player.Name .. ": " .. string.sub(message, 1, 200)}))
+            key = KEY, server = SERVER,
+            content = player.Name .. ": " .. string.sub(message, 1, 200)}))
     end)
     if ok then refresh() else print("send failed: " .. tostring(err)) end
     return ok
